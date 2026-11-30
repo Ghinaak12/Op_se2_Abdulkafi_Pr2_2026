@@ -1,59 +1,62 @@
-
 package gui;
 
+import business.ObserverAbdulkafi;
 import business.Volkshochschulkurs;
+import javafx.stage.Stage;
+import business.VolkshochschuleModel;
+
 
 import java.io.IOException;
 
-import business.VolkshochschuleModel;
-import javafx.stage.Stage;
-
-public class VolkshochschuleControl {
+public class VolkshochschuleControl implements ObserverAbdulkafi {
 
     private VolkshochschuleView volkshochschuleView;
-    private VolkshochschuleModel volkshochschuleModel = new VolkshochschuleModel();
+    private VolkshochschuleModel volkshochschuleModel;
 
     public VolkshochschuleControl(Stage primaryStage) {
 
+        this.volkshochschuleModel =VolkshochschuleModel.getInstance();
+
         this.volkshochschuleView = new VolkshochschuleView(primaryStage, this, volkshochschuleModel);
+
+        this.volkshochschuleModel.addObserver(this);
     }
 
-    public void nehmeVolkshochschulkursAuf(
-            String kursname, int kursbeitrag, String wochentag,float startuhrzeit, String[] vorkenntnisse) {
+    public void nehmeVolkshochschulkursAuf(String kursname,int kursbeitrag,String wochentag,float startuhrzeit,String[] vorkenntnisse) {
 
         try {
-            volkshochschuleModel.setVolkshochschulkurs(new Volkshochschulkurs(kursname, kursbeitrag, wochentag,startuhrzeit, vorkenntnisse));
-
-            volkshochschuleView.zeigeInformationsfensterAn("Der Volkshochschulkurs wurde aufgenommen!");
+            volkshochschuleModel.setVolkshochschulkurs(new Volkshochschulkurs(kursname,kursbeitrag,wochentag,startuhrzeit,vorkenntnisse));
         }
         catch (Exception exc) {
             volkshochschuleView.zeigeFehlermeldungsfensterAn(exc.getMessage());
         }
     }
+   
 
     public void zeigeVolkshochschulkurseAn() {
 
         if (volkshochschuleModel.getVolkshochschulkurs() != null) {
             volkshochschuleView.zeigeAn(volkshochschuleModel.getVolkshochschulkurs().gibVolkshochschuleZurueck(' '));
-        }else {
-            volkshochschuleView.zeigeInformationsfensterAn("Bisher wurde kein Volkshochschulkurs aufgenommen!");
+        }
+        else {
+            volkshochschuleView.zeigeAn("");
         }
     }
 
     void leseAusDatei(String typ) {
+
         try {
-            if ("csv".equals(typ) || "txt".equals(typ) ) {
+            if ("csv".equals(typ) || "txt".equals(typ)) {
+
                 volkshochschuleModel.leseAusDatei(typ);
 
-                volkshochschuleView.zeigeInformationsfensterAn( "Der Volkshochschulkurs wurde gelesen!");
+                volkshochschuleView.zeigeInformationsfensterAn("Der Volkshochschulkurs wurde gelesen!");
             }else {
                 volkshochschuleView.zeigeInformationsfensterAn("Noch nicht implementiert!");
             }
-        }
-        catch (IOException exc) {
+        }catch (IOException exc) {
             volkshochschuleView.zeigeFehlermeldungsfensterAn("IOException beim Lesen!");
-        }
-        catch (Exception exc) {
+        }catch (Exception exc) {
             volkshochschuleView.zeigeFehlermeldungsfensterAn("Unbekannter Fehler beim Lesen!");
         }
     }
@@ -63,9 +66,15 @@ public class VolkshochschuleControl {
         try {
             volkshochschuleModel.schreibeVolkshochschulkurseInCsvDatei();
 
-            volkshochschuleView.zeigeInformationsfensterAn("Die Volkshochschulkurse wurden gespeichert!");
+            volkshochschuleView.zeigeInformationsfensterAn("Der Volkshochschulkurs wurde gespeichert!");
         }catch (Exception exc) {
             volkshochschuleView.zeigeFehlermeldungsfensterAn("Unbekannter Fehler beim Speichern!");
         }
     }
+
+    @Override
+    public void update() {
+        this.zeigeVolkshochschulkurseAn();
+    }
 }
+

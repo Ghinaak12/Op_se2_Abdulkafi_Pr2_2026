@@ -1,37 +1,51 @@
 package business;
 
-
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.ArrayList;
+
 import fileCreatorsAbdulkafi.ConcreteCreatorAB;
 import fileCreatorsAbdulkafi.ReaderCreatorAbdulkafi;
 import fileCreatorsAbdulkafi.ReaderProductAbdulkafi;
 
-public class VolkshochschuleModel {
+public class VolkshochschuleModel implements ObservableAbdulkafi {
+	
+	private Volkshochschulkurs volkshochschulkurs;
+	
+    private static VolkshochschuleModel instance =new VolkshochschuleModel();
+    private ArrayList<ObserverAbdulkafi> observers = new ArrayList<ObserverAbdulkafi>();
 
-    private Volkshochschulkurs volkshochschulkurs;
+    private VolkshochschuleModel() {
+    }
+
+    public static VolkshochschuleModel getInstance() {
+    	if(instance == null) {
+    		instance = new VolkshochschuleModel();
+    		
+    	}
+        return instance;
+    }
 
     public void leseAusDatei(String typ) throws IOException {
 
-    	ReaderCreatorAbdulkafi cr = new ConcreteCreatorAB();
-        ReaderProductAbdulkafi pr = cr.factoryMethod(typ); 
+        ReaderCreatorAbdulkafi cr = new ConcreteCreatorAB();
+        ReaderProductAbdulkafi pr = cr.factoryMethod(typ);
 
-   
-            String[] zeile = pr.leseAusDatei(); 
+        String[] zeile = pr.leseAusDatei();
 
-            this.volkshochschulkurs = new Volkshochschulkurs(
+        this.setVolkshochschulkurs(new Volkshochschulkurs(
                 zeile[0],
                 Integer.parseInt(zeile[1]),
                 zeile[2],
                 Float.parseFloat(zeile[3]),
-                zeile[4].split("_"));
+                zeile[4].split("_")
+        ));
 
-           pr.schliesseDatei();
-           
-        }
+        pr.schliesseDatei();
+    }
 
-    public void schreibeVolkshochschulkurseInCsvDatei() throws IOException {
+    public void schreibeVolkshochschulkurseInCsvDatei()throws IOException {
 
         BufferedWriter aus = new BufferedWriter(new FileWriter("VolkshochschulkurseAusgabe.csv", true));
         aus.write(volkshochschulkurs.gibVolkshochschuleZurueck(';'));
@@ -44,6 +58,23 @@ public class VolkshochschuleModel {
 
     public void setVolkshochschulkurs(Volkshochschulkurs volkshochschulkurs) {
         this.volkshochschulkurs = volkshochschulkurs;
+        this.notifyObservers();
     }
 
+    @Override
+    public void addObserver(ObserverAbdulkafi observer) {
+        observers.add(observer);
+    }
+
+    @Override
+    public void removeObserver(ObserverAbdulkafi observer) {
+        observers.remove(observer);
+    }
+
+    @Override
+    public void notifyObservers() {
+        for (ObserverAbdulkafi observer : observers) {
+            observer.update();
+        }
+    }
 }
